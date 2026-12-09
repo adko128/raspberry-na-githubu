@@ -1,0 +1,38 @@
+import time
+from Adafruit_IO import Client, Feed, RequestError
+import RPi.GPIO as GPIO
+
+# Nastavení číslování pinů BCM a LED je na pinu 17
+GPIO.setmode(GPIO.BCM)
+
+LED_PIN = 17
+
+# Nastavení adafruit klíče
+ADAFRUIT_IO_KEY = "aio_LQqY27BByfcJGj1l3v5XdG7qoUVm"
+# Nastavení adafruit uživatelského jména
+ADAFRUIT_IO_USERNAME = 'Adko'
+
+# Inicializace adafruit REST klienta
+aio = Client(ADAFRUIT_IO_USERNAME, ADAFRUIT_IO_KEY)
+
+
+try: # pokud existuje aio.feed s názvem led, tak ok
+        digital = aio.feeds('led')
+except RequestError: # jinak jej vytvoř
+        feed = Feed(name="led")
+        digital = aio.create_feed(feed)
+
+# Inicializace LED (na pinu 17)
+GPIO.setup(LED_PIN, GPIO.OUT)
+
+while True:
+    data = aio.receive(digital.key)
+    if int(data.value) == 1:
+        GPIO.output(LED_PIN, True)
+        #print('received <- ON\n')
+    elif int(data.value) == 0:
+        GPIO.output(LED_PIN, False)
+        #print('receive <- OFF\n')
+
+      
+
